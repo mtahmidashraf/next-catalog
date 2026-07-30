@@ -1,0 +1,27 @@
+name: CI
+
+# This app needs a Node runtime to run (Server Actions, dynamic routes), so it is
+# not deployed from here to GitHub Pages like the static projects — it goes to
+# Vercel. What CI does here is prove the build stays green on every push: type
+# errors, lint failures and build breaks are caught before anything is promoted.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          # Next 15 requires Node 20+; the build hard-fails on anything older.
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
